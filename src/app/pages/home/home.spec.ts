@@ -3,33 +3,33 @@ import { provideRouter } from '@angular/router';
 import { HomeComponent } from './home';
 import { SUPABASE_CONFIG } from '../../core/supabase.config';
 
+/** The Angular test runner's DOM shim has no `localStorage`. */
+function installFakeStorage(): void {
+  const entries = new Map<string, string>();
+  const storage: Storage = {
+    get length() {
+      return entries.size;
+    },
+    key: (index: number) => Array.from(entries.keys())[index] ?? null,
+    getItem: (key: string) => entries.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      entries.set(key, String(value));
+    },
+    removeItem: (key: string) => {
+      entries.delete(key);
+    },
+    clear: () => {
+      entries.clear();
+    },
+  };
+
+  Object.defineProperty(window, 'localStorage', {
+    configurable: true,
+    value: storage,
+  });
+}
+
 describe('HomeComponent', () => {
-  /** The Angular test runner's DOM shim has no `localStorage`. */
-  function installFakeStorage(): void {
-    const entries = new Map<string, string>();
-    const storage: Storage = {
-      get length() {
-        return entries.size;
-      },
-      key: (index: number) => Array.from(entries.keys())[index] ?? null,
-      getItem: (key: string) => entries.get(key) ?? null,
-      setItem: (key: string, value: string) => {
-        entries.set(key, String(value));
-      },
-      removeItem: (key: string) => {
-        entries.delete(key);
-      },
-      clear: () => {
-        entries.clear();
-      },
-    };
-
-    Object.defineProperty(window, 'localStorage', {
-      configurable: true,
-      value: storage,
-    });
-  }
-
   beforeEach(async () => {
     installFakeStorage();
     await TestBed.configureTestingModule({

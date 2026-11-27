@@ -48,12 +48,15 @@ function writeVisitCount(storage: Storage | null, count: number): void {
 @Service()
 export class VisitService {
   private readonly storage = getStorage();
-  private readonly visits = signal(readVisitCount(this.storage) + 1);
+  private readonly visits = signal(readVisitCount(this.storage));
 
   readonly visitCount = this.visits.asReadonly();
-  readonly isFirstVisit = computed(() => this.visits() === 1);
+  readonly isFirstVisit = computed(() => this.visits() <= 1);
 
-  constructor() {
-    writeVisitCount(this.storage, this.visits());
+  /** Records the current landing-page view. Call once from the home page. */
+  recordVisit(): void {
+    const next = this.visits() + 1;
+    this.visits.set(next);
+    writeVisitCount(this.storage, next);
   }
 }

@@ -46,30 +46,35 @@ describe('VisitService', () => {
     return TestBed.inject(VisitService);
   }
 
-  it('treats the first visit as first and persists the count', () => {
+  it('treats the first recorded visit as first and persists the count', () => {
     const service = createService();
+
+    service.recordVisit();
 
     expect(service.visitCount()).toBe(1);
     expect(service.isFirstVisit()).toBe(true);
     expect(window.localStorage.getItem(VISIT_STORAGE_KEY)).toBe('1');
   });
 
-  it('treats a stored count as a return visit', () => {
-    window.localStorage.setItem(VISIT_STORAGE_KEY, '3');
+  it('treats a stored count as a return visit after recording', () => {
+    window.localStorage.setItem(VISIT_STORAGE_KEY, '1');
 
     const service = createService();
+    service.recordVisit();
 
-    expect(service.visitCount()).toBe(4);
+    expect(service.visitCount()).toBe(2);
     expect(service.isFirstVisit()).toBe(false);
-    expect(window.localStorage.getItem(VISIT_STORAGE_KEY)).toBe('4');
+    expect(window.localStorage.getItem(VISIT_STORAGE_KEY)).toBe('2');
   });
 
   it('counts consecutive loads as return visits', () => {
     const first = createService();
+    first.recordVisit();
     expect(first.isFirstVisit()).toBe(true);
 
     TestBed.resetTestingModule();
     const second = createService();
+    second.recordVisit();
 
     expect(second.visitCount()).toBe(2);
     expect(second.isFirstVisit()).toBe(false);
@@ -79,6 +84,7 @@ describe('VisitService', () => {
     window.localStorage.setItem(VISIT_STORAGE_KEY, 'not-a-number');
 
     const service = createService();
+    service.recordVisit();
 
     expect(service.visitCount()).toBe(1);
     expect(service.isFirstVisit()).toBe(true);
@@ -88,6 +94,7 @@ describe('VisitService', () => {
     window.localStorage.setItem(VISIT_STORAGE_KEY, '-5');
 
     const service = createService();
+    service.recordVisit();
 
     expect(service.visitCount()).toBe(1);
   });
@@ -101,6 +108,7 @@ describe('VisitService', () => {
     });
 
     const service = createService();
+    service.recordVisit();
 
     expect(service.visitCount()).toBe(1);
     expect(service.isFirstVisit()).toBe(true);

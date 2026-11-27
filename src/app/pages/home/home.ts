@@ -54,6 +54,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.visits.recordVisit();
     void this.fetchTotalCount();
     void this.fetchRandomQuote();
     void this.fetchCategories();
