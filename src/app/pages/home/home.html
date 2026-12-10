@@ -1,14 +1,55 @@
 <section class="hero-copy" aria-label="Quick introduction">
-  <p class="eyebrow">Daily inspiration</p>
+  <p class="eyebrow">Daily inspiration · No sign-up</p>
   <h1>Find a thoughtful quote in seconds.</h1>
   @if (showIntro()) {
     <p class="hero-subtitle">
-      Refresh your mood with a new line of encouragement, then copy or share it in one tap.
+      Get a new quote below, then copy it or share it anywhere. Pick a topic first if you want a
+      quote about something specific.
     </p>
-    <div class="helper-pills" aria-label="App highlights">
-      <span class="hero-pill">Fresh perspective</span>
-      <span class="hero-pill">Easy to copy</span>
-      <span class="hero-pill">Ready to share</span>
+  }
+  <button
+    type="button"
+    class="btn btn--ghost how-toggle"
+    (click)="toggleHelp()"
+    [attr.aria-expanded]="showHelp()"
+    aria-controls="how-it-works"
+    data-testid="how-toggle-btn"
+  >
+    {{ showHelp() ? 'Hide how it works' : 'How it works' }}
+  </button>
+
+  @if (showHelp()) {
+    <div class="how-panel" id="how-it-works" data-testid="how-panel">
+      <ol class="how-steps">
+        <li class="how-step">
+          <span class="how-step-num" aria-hidden="true">1</span>
+          <span class="how-step-body">
+            <strong>Pick a topic (optional)</strong>
+            <span>Use the topic chips below, or stay on “All topics” for any topic.</span>
+          </span>
+        </li>
+        <li class="how-step">
+          <span class="how-step-num" aria-hidden="true">2</span>
+          <span class="how-step-body">
+            <strong>Get a fresh quote</strong>
+            <span>Tap <em>New Quote</em> under the card for another random quote.</span>
+          </span>
+        </li>
+        <li class="how-step">
+          <span class="how-step-num" aria-hidden="true">3</span>
+          <span class="how-step-body">
+            <strong>Copy or share it</strong>
+            <span
+              ><em>Copy text</em> copies the quote + author. <em>Copy link</em> copies a link to
+              this exact quote. <em>Browse library</em> lists every quote.</span
+            >
+          </span>
+        </li>
+      </ol>
+      <p class="how-shortcuts">
+        Keyboard: <kbd>Ctrl/⌘ + Alt + T</kbd> share on X · <kbd>Ctrl/⌘ + Alt + L</kbd> LinkedIn ·
+        <kbd>Ctrl/⌘ + Alt + F</kbd> Facebook · <kbd>Esc</kbd> closes the library.
+      </p>
     </div>
   }
 </section>
@@ -17,31 +58,47 @@
 
 <!-- Category Filter -->
 @if (categories().length > 0) {
-  <div
-    class="category-filter"
-    role="group"
-    aria-label="Filter quotes by category"
-    data-testid="category-filter"
-  >
-    <button
-      type="button"
-      class="category-chip"
-      [class.category-chip--active]="selectedCategory() === null"
-      (click)="selectCategory(null)"
+  <section class="topic-picker" aria-labelledby="topic-picker-label">
+    <p class="section-label" id="topic-picker-label">
+      <span class="how-step-num how-step-num--sm" aria-hidden="true">1</span>
+      Pick a topic
+    </p>
+    <p class="section-hint" aria-live="polite">
+      @if (selectedCategory(); as topic) {
+        Showing <strong>{{ topic }}</strong> quotes only — tap <em>New Quote</em> for another one on
+        this topic, or choose “All” to reset.
+      } @else {
+        Optional. “All” means any topic — new quotes come from the whole library.
+      }
+    </p>
+    <div
+      class="category-filter"
+      role="group"
+      aria-label="Filter quotes by category"
+      data-testid="category-filter"
     >
-      All
-    </button>
-    @for (cat of categories(); track cat) {
       <button
         type="button"
         class="category-chip"
-        [class.category-chip--active]="selectedCategory() === cat"
-        (click)="selectCategory(cat)"
+        [class.category-chip--active]="selectedCategory() === null"
+        [attr.aria-pressed]="selectedCategory() === null"
+        (click)="selectCategory(null)"
       >
-        {{ cat }}
+        All topics
       </button>
-    }
-  </div>
+      @for (cat of categories(); track cat) {
+        <button
+          type="button"
+          class="category-chip"
+          [class.category-chip--active]="selectedCategory() === cat"
+          [attr.aria-pressed]="selectedCategory() === cat"
+          (click)="selectCategory(cat)"
+        >
+          {{ cat }}
+        </button>
+      }
+    </div>
+  </section>
 }
 
 <app-quote-card
@@ -67,7 +124,7 @@
       type="button"
       class="btn btn--ghost"
       (click)="openDrawer()"
-      aria-label="Browse all quotes"
+      aria-label="Browse all quotes in the library"
       data-testid="drawer-open-btn"
     >
       <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -76,25 +133,42 @@
         <rect x="3" y="14" width="7" height="7"></rect>
         <rect x="14" y="14" width="7" height="7"></rect>
       </svg>
-      Browse
+      Browse library
+      @if (totalQuotes() > 0) {
+        ({{ totalQuotes() }})
+      }
     </button>
 
     @if (quote(); as q) {
-      <a class="btn btn--ghost" [routerLink]="['/quote', q.id]" data-testid="permalink-btn">
-        Permalink
+      <a
+        class="btn btn--ghost"
+        [routerLink]="['/quote', q.id]"
+        [attr.aria-label]="'Open the standalone page for quote ' + q.id"
+        title="Open this quote on its own page — the address you get with Copy link"
+        data-testid="permalink-btn"
+      >
+        Open quote page
       </a>
     }
   </div>
 
   @if (quote()) {
-    <p class="micro-tip">Tip: refresh anytime for a new spark of inspiration.</p>
+    <p class="micro-tip">
+      <strong>Copy link</strong> (above) sends someone this exact quote.
+      <strong>Open quote page</strong> previews that link. <strong>Browse library</strong> opens the
+      full list — tap any quote there to open its page.
+    </p>
   }
 
   @if (totalQuotes() > 0) {
     <div class="stats-bar">
       <span>{{ totalQuotes() }} quotes in the library</span>
       <span class="stats-dot">·</span>
-      <span>Quote #{{ quote()?.id }}</span>
+      <span>Viewing quote #{{ quote()?.id }}</span>
+      @if (selectedCategory(); as topic) {
+        <span class="stats-dot">·</span>
+        <span>Topic: {{ topic }}</span>
+      }
     </div>
   }
 }

@@ -14,7 +14,14 @@
     <header class="drawer-header">
       <div class="drawer-header-text">
         <h2 class="drawer-title">Quote Library</h2>
-        <span class="drawer-count">{{ totalQuotes() }} quotes</span>
+        <span class="drawer-count">
+          @if (category(); as topic) {
+            Topic: {{ topic }} · {{ totalQuotes() }} quotes
+          } @else {
+            {{ totalQuotes() }} quotes · All topics
+          }
+        </span>
+        <span class="drawer-hint">Tap any quote to open its own page.</span>
       </div>
       <button
         #closeButton
@@ -51,7 +58,15 @@
         </div>
       } @else if (quotes().length === 0) {
         <div class="drawer-empty">
-          <p>No quotes found in the library.</p>
+          <p>No quotes here yet.</p>
+          <p>
+            @if (category()) {
+              Try “All topics” on the home page, or close the library and tap
+              <em>New Quote</em> for a random one.
+            } @else {
+              Close the library and tap <em>New Quote</em> on the home page for a random one.
+            }
+          </p>
         </div>
       } @else {
         <ul class="drawer-list" role="listbox" aria-label="Quotes">
@@ -70,6 +85,7 @@
                 @if (quote.category) {
                   <span class="drawer-item-category">#{{ quote.category }}</span>
                 }
+                <span class="drawer-item-open" aria-hidden="true">Open →</span>
               </div>
             </li>
           }
@@ -114,11 +130,13 @@
 
         <!-- Share Buttons -->
         <div class="drawer-share" aria-label="Share quote">
+          <p class="drawer-share-label">Share the quote you tapped</p>
           @if (quotes(); as q) {
             <button
               type="button"
               class="drawer-share-btn drawer-share-btn--twitter"
               (click)="shareOnTwitter()"
+              [disabled]="!selectedQuote()"
               aria-label="Share on X"
               title="Share on X (Ctrl+Alt+T)"
             >
@@ -134,6 +152,7 @@
               type="button"
               class="drawer-share-btn drawer-share-btn--linkedin"
               (click)="shareOnLinkedIn()"
+              [disabled]="!selectedQuote()"
               aria-label="Share on LinkedIn"
               title="Share on LinkedIn (Ctrl+Alt+L)"
             >
@@ -149,6 +168,7 @@
               type="button"
               class="drawer-share-btn drawer-share-btn--facebook"
               (click)="shareOnFacebook()"
+              [disabled]="!selectedQuote()"
               aria-label="Share on Facebook"
               title="Share on Facebook (Ctrl+Alt+F)"
             >
@@ -159,6 +179,14 @@
               </svg>
               Facebook
             </button>
+            <p class="drawer-share-hint">
+              @if (selectedQuote(); as selected) {
+                Sharing quote #{{ selected.id }} — {{ selected.author }}.
+                {{ selected.content }}
+              } @else {
+                Tap a quote above first — it opens its page, where you can copy or share it.
+              }
+            </p>
           }
         </div>
       }

@@ -66,10 +66,14 @@ describe('HomeComponent', () => {
     const compiled = fixture.nativeElement as HTMLElement;
 
     expect(compiled.querySelector('.hero-subtitle')).toBeTruthy();
-    expect(compiled.querySelector('.helper-pills')).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="how-panel"]')).toBeTruthy();
+    expect(compiled.querySelector('.how-steps')?.textContent).toContain('Pick a topic');
+    expect(compiled.querySelector('[data-testid="how-toggle-btn"]')?.textContent).toContain(
+      'Hide how it works',
+    );
   });
 
-  it('should drop the intro copy on return visits', () => {
+  it('should drop the intro copy on return visits but keep the help toggle', () => {
     window.localStorage.setItem('dqg.visit-count.v1', '1');
 
     const fixture = TestBed.createComponent(HomeComponent);
@@ -78,7 +82,24 @@ describe('HomeComponent', () => {
 
     expect(compiled.querySelector('h1')).toBeTruthy();
     expect(compiled.querySelector('.hero-subtitle')).toBeNull();
-    expect(compiled.querySelector('.helper-pills')).toBeNull();
+    expect(compiled.querySelector('[data-testid="how-panel"]')).toBeNull();
+    expect(compiled.querySelector('[data-testid="how-toggle-btn"]')?.textContent).toContain(
+      'How it works',
+    );
+  });
+
+  it('should reopen the how-it-works panel on return visits when toggled', () => {
+    window.localStorage.setItem('dqg.visit-count.v1', '1');
+
+    const fixture = TestBed.createComponent(HomeComponent);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    compiled.querySelector<HTMLButtonElement>('[data-testid="how-toggle-btn"]')?.click();
+    fixture.detectChanges();
+
+    expect(compiled.querySelector('[data-testid="how-panel"]')).toBeTruthy();
+    expect(compiled.querySelector('.how-steps')?.textContent).toContain('Copy or share it');
   });
 
   it('should have openDrawer and closeDrawer methods', () => {

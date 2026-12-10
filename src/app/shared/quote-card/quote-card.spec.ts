@@ -58,4 +58,23 @@ describe('QuoteCardComponent', () => {
     );
     expect(el.querySelector('[data-testid="retry-btn"]')).toBeTruthy();
   });
+
+  it('should label the copy/share actions and explain Copy text vs Copy link', () => {
+    const fixture = TestBed.createComponent(QuoteCardComponent);
+    fixture.componentRef.setInput('quote', {
+      id: 7,
+      content: 'Stay curious.',
+      author: 'Ada',
+      category: 'mindset',
+    });
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.action-group-label')?.textContent).toContain(
+      'Copy or share this quote',
+    );
+    expect(el.querySelector('[data-testid="copy-btn"]')?.textContent).toContain('Copy text');
+    expect(el.querySelector('[data-testid="share-x-btn"]')?.textContent).toContain('Share on X');
+    expect(el.querySelector('[data-testid="share-hint"]')?.textContent).toContain('exact quote');
+  });
 });

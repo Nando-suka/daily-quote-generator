@@ -76,6 +76,20 @@
   color: var(--color-text-muted);
 }
 
+.drawer-hint {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.drawer-item-open {
+  margin-left: auto;
+  color: var(--color-accent);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
 .drawer-close {
   display: flex;
   align-items: center;

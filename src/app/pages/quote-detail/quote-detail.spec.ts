@@ -36,6 +36,18 @@ describe('QuoteDetailComponent', () => {
     expect(fixture.componentInstance.error()).toContain('invalid');
   });
 
+  it('should explain that this is a shared quote and label the back action', () => {
+    const fixture = TestBed.createComponent(QuoteDetailComponent);
+    fixture.componentRef.setInput('id', '7');
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('h1')?.textContent).toContain('someone shared with you');
+    expect(el.querySelector('[data-testid="back-home-btn"]')?.textContent).toContain(
+      'Back to home',
+    );
+  });
+
   it('should load a quote by id and render it', async () => {
     const service = TestBed.inject(SupabaseService);
     vi.spyOn(service, 'getQuoteById').mockResolvedValue({

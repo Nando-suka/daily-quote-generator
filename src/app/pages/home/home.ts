@@ -3,6 +3,7 @@ import {
   Component,
   OnDestroy,
   OnInit,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -29,6 +30,10 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   /** Intro copy is onboarding, not content: keep it for the first visit only. */
   readonly showIntro = this.visits.isFirstVisit;
+
+  /** Returning users can reopen the guide on demand instead of losing it. */
+  private readonly helpOverride = signal<boolean | null>(null);
+  readonly showHelp = computed(() => this.helpOverride() ?? this.showIntro());
 
   quote = signal<Quote | null>(null);
   loading = signal(false);
@@ -154,6 +159,10 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.drawerOpen.set(true);
   }
 
+  toggleHelp(): void {
+    this.helpOverride.set(!this.showHelp());
+  }
+
   closeDrawer(): void {
     this.drawerOpen.set(false);
   }
@@ -193,12 +202,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   private formatDate(date: Date): string {
-    return date.toLocaleDateString(undefined, {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
     return date.toLocaleDateString(undefined, {
       weekday: 'long',
       year: 'numeric',

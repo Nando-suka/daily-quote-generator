@@ -1,6 +1,15 @@
 <nav aria-label="Breadcrumb">
-  <a class="btn btn--ghost" routerLink="/" data-testid="back-home-btn">← All quotes</a>
+  <a class="btn btn--ghost" routerLink="/" data-testid="back-home-btn">← Back to home</a>
 </nav>
+
+<section class="page-intro" aria-label="About this page">
+  <p class="eyebrow">Shared quote</p>
+  <h1 class="detail-title">A quote someone shared with you</h1>
+  <p class="page-intro-text">
+    This page is a link to one specific quote. Copy or share it below — or head home for a fresh
+    random quote.
+  </p>
+</section>
 
 @if (quote(); as q) {
   <p class="date-chip" data-testid="quote-id-chip">Quote #{{ q.id }}</p>
@@ -28,19 +37,27 @@
       type="button"
       class="btn btn--primary"
       (click)="newRandomQuote()"
+      aria-label="Go home for a new random quote"
+      title="Goes home and loads a random quote"
       data-testid="surprise-me-btn"
     >
-      Surprise me
+      Get a random quote
     </button>
     <button
       type="button"
       class="btn btn--ghost"
       (click)="openDrawer()"
+      aria-label="Browse all quotes in the library"
       data-testid="drawer-open-btn"
     >
-      Browse
+      Browse library
     </button>
   </div>
+  <p class="micro-tip">
+    <strong>Get a random quote</strong> takes you home for a fresh one.
+    <strong>Browse library</strong>
+    opens every quote — tap one there to open its own page.
+  </p>
 }
 
 <div class="toast" role="status" [class.toast--visible]="showToast()">{{ toastMessage() }}</div>
