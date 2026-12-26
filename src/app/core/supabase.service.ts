@@ -17,7 +17,6 @@ export class SupabaseService {
   private readonly table = 'quotes';
   private readonly config: SupabaseConfig;
 
-  /** Simple in-memory cache for count to avoid double queries on boot */
   private countCache: { value: number; expiresAt: number } | null = null;
   private countRequest: Promise<number> | null = null;
   private static readonly COUNT_TTL_MS = 60_000;
@@ -39,12 +38,10 @@ export class SupabaseService {
       : null;
   }
 
-  /** Whether Supabase credentials have been provided. */
   isReady(): boolean {
     return this.isConfigured && this.client !== null;
   }
 
-  /** Fetches the total number of quotes, with short-lived cache. */
   async getCount(): Promise<number> {
     if (!this.client) {
       throw new Error('Supabase connection not configured.');
@@ -54,7 +51,6 @@ export class SupabaseService {
       return this.countCache.value;
     }
 
-    // Share the in-flight request so parallel callers on boot only query once.
     if (!this.countRequest) {
       this.countRequest = this.fetchCount().finally(() => {
         this.countRequest = null;
@@ -78,7 +74,6 @@ export class SupabaseService {
     return value;
   }
 
-  /** Invalidates the cached count — useful after mutations. */
   clearCountCache(): void {
     this.countCache = null;
     this.countRequest = null;
@@ -100,12 +95,6 @@ export class SupabaseService {
     throw lastError;
   }
 
-  /**
-   * Fetches a single random quote.
-   * Strategy: count → random offset → range fetch with deterministic ordering.
-   * Validated with Zod at the boundary. Retries once on race/offset miss.
-   * For large tables consider a Postgres RPC: `select * from quotes order by random() limit 1`.
-   */
   async getRandomQuote(retry = true): Promise<Quote> {
     if (!this.client) {
       throw new Error('Supabase connection not configured.');
@@ -126,7 +115,6 @@ export class SupabaseService {
       .single();
 
     if (error) {
-      // PGRST116 = no rows, often due to concurrent delete / offset race
       const isNotFound = (error as { code?: string }).code === 'PGRST116';
       if (isNotFound && retry) {
         this.clearCountCache();
@@ -135,21 +123,15 @@ export class SupabaseService {
       throw error;
     }
 
-    // Runtime validation — ensures shape matches Quote model
     try {
       return QuoteSchema.parse(data);
     } catch (zodErr) {
-      // Re-throw with context for better diagnostics
       throw new Error(
         `Quote validation failed: ${zodErr instanceof Error ? zodErr.message : String(zodErr)}`,
       );
     }
   }
 
-  /**
-   * Fetches a paginated slice of quotes ordered by id.
-   * Returns validated quotes alongside total count and page metadata.
-   */
   async getQuotesPaginated(page: number, pageSize: number): Promise<PaginatedQuotes> {
     if (!this.client) {
       throw new Error('Supabase connection not configured.');
@@ -193,10 +175,6 @@ export class SupabaseService {
     return { quotes, total, page: safePage, totalPages };
   }
 
-  /**
-   * Fetches a single quote by its ID.
-   * Returns null if the quote does not exist.
-   */
   async getQuoteById(id: number): Promise<Quote | null> {
     if (!this.client) {
       throw new Error('Supabase connection not configured.');
@@ -228,10 +206,6 @@ export class SupabaseService {
     }
   }
 
-  /**
-   * Fetches all distinct categories from the quotes table.
-   * Returns an empty array if no categories exist.
-   */
   async getCategories(): Promise<string[]> {
     if (!this.client) {
       throw new Error('Supabase connection not configured.');
@@ -257,10 +231,6 @@ export class SupabaseService {
     return Array.from(categories).sort();
   }
 
-  /**
-   * Fetches a random quote filtered by category.
-   * Falls back to any random quote if the category has no quotes.
-   */
   async getRandomQuoteByCategory(category: string): Promise<Quote> {
     if (!this.client) {
       throw new Error('Supabase connection not configured.');
@@ -290,9 +260,6 @@ export class SupabaseService {
     }
   }
 
-  /**
-   * Fetches paginated quotes filtered by category.
-   */
   async getQuotesByCategory(
     category: string,
     page: number,

@@ -1,17 +1,3 @@
-<!-- ================================================================
-   Daily Quote Generator — App shell
-   ================================================================
-   Optimized for performance, SEO, and accessibility
-   Includes CSP, PWA, and structured data for better discoverability
-   ================================================================
-
-   Guidelines for CSP updates:
-   - Review Supabase URL and adjust connect-src as needed
-   - Consider adding 'unsafe-inline' for inline styles if required
-   - Use script-src 'self' 'unsafe-eval' for Angular dynamic content evaluation
-   - Check nonce/hashed-attribute for inline scripts if using them
--->
-
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -85,7 +71,6 @@
 
     <!-- Preconnect to external resources -->
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
     <!-- Optimized font loading -->
     <link
@@ -165,7 +150,5 @@
         </style>
       </div>
     </app-root>
-
-    <!-- Service worker registration is handled by src/main.ts in production builds. -->
   </body>
 </html>

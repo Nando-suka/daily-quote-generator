@@ -28,10 +28,8 @@ import { environment } from '../../../environments/environment';
 export class HomeComponent implements OnInit, OnDestroy {
   private readonly visits = inject(VisitService);
 
-  /** Intro copy is onboarding, not content: keep it for the first visit only. */
   readonly showIntro = this.visits.isFirstVisit;
 
-  /** Returning users can reopen the guide on demand instead of losing it. */
   private readonly helpOverride = signal<boolean | null>(null);
   readonly showHelp = computed(() => this.helpOverride() ?? this.showIntro());
 
@@ -48,15 +46,13 @@ export class HomeComponent implements OnInit, OnDestroy {
   categories = signal<string[]>([]);
   selectedCategory = signal<string | null>(null);
 
+  private readonly supabase = inject(SupabaseService);
+  private readonly share = inject(ShareService);
+  private readonly router = inject(Router);
+
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
   private copiedTimer: ReturnType<typeof setTimeout> | undefined;
   private linkCopiedTimer: ReturnType<typeof setTimeout> | undefined;
-
-  constructor(
-    private readonly supabase: SupabaseService,
-    private readonly share: ShareService,
-    private readonly router: Router,
-  ) {}
 
   ngOnInit(): void {
     this.visits.recordVisit();
@@ -167,7 +163,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.drawerOpen.set(false);
   }
 
-  /** Drawer selection navigates to the shareable permalink. */
   onQuoteSelected(quote: Quote): void {
     void this.router.navigate(['/quote', quote.id]);
   }

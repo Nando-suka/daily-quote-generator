@@ -4,6 +4,7 @@ import {
   computed,
   effect,
   ElementRef,
+  inject,
   input,
   OnDestroy,
   output,
@@ -43,6 +44,8 @@ export class QuoteDrawerComponent implements OnDestroy {
   selectedQuote = signal<Quote | null>(null);
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
 
+  private readonly supabase = inject(SupabaseService);
+  private readonly share = inject(ShareService);
   private readonly closeButtonRef = viewChild<ElementRef<HTMLButtonElement>>('closeButton');
   private readonly drawerRef = viewChild<ElementRef<HTMLElement>>('dialog');
   private previouslyFocusedElement: HTMLElement | null = null;
@@ -64,7 +67,7 @@ export class QuoteDrawerComponent implements OnDestroy {
     return pages;
   });
 
-  constructor(private readonly supabase: SupabaseService, private readonly share: ShareService) {
+  constructor() {
     effect(() => {
       if (this.isOpen()) {
         this.previouslyFocusedElement = document.activeElement as HTMLElement | null;
@@ -154,10 +157,6 @@ export class QuoteDrawerComponent implements OnDestroy {
     if (!q) return;
     this.share.openShareWindow(this.share.buildFacebookIntent(this.share.getQuoteUrl(q.id)));
     this.showToastMsg('Shared to Facebook ✓');
-  }
-
-  openShareWindow(url: string): Window | null {
-    return this.share.openShareWindow(url);
   }
 
   private trapFocus(event: KeyboardEvent): void {

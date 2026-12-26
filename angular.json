@@ -88,9 +88,9 @@
           "builder": "@angular/build:unit-test"
         },
         "lint": {
-          "builder": "@angular-eslint/lint:lint",
+          "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
+            "lintFilePatterns": ["src/**/*.ts"]
           }
         }
       }

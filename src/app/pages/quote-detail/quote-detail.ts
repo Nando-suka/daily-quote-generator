@@ -16,11 +16,6 @@ import { QuoteCardComponent } from '../../shared/quote-card/quote-card';
 import { QuoteDrawerComponent } from '../../quote-drawer/quote-drawer';
 import { environment } from '../../../environments/environment';
 
-/**
- * Shareable quote page at `/quote/:id`.
- * Loads one quote by ID, updates SEO tags, and offers the same
- * copy / share actions as the home page plus a permalink button.
- */
 @Component({
   selector: 'app-quote-detail-page',
   imports: [QuoteCardComponent, QuoteDrawerComponent, RouterLink],
@@ -28,7 +23,6 @@ import { environment } from '../../../environments/environment';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QuoteDetailComponent implements OnInit, OnDestroy {
-  /** Route param `id` — bound automatically via withComponentInputBinding(). */
   id = input<string | number | undefined>(undefined);
 
   quote = signal<Quote | null>(null);
